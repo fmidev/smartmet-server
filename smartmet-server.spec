@@ -3,7 +3,7 @@
 Summary: SmartMet HTTP server
 Name: %{SPECNAME}
 Version: 26.11.11
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: System Environment/Daemons
 URL: https://github.com/fmidev/smartmet-server
@@ -90,6 +90,8 @@ fi
 %defattr(0644,root,root,0755)
 %config(noreplace) %{_sysconfdir}/logrotate.d/smartmet-server
 %{_sysconfdir}/smartmet
+%dir %{_datadir}/smartmet/config-schema
+%{_datadir}/smartmet/config-schema/server.json
 
 %post
 
@@ -108,6 +110,10 @@ for dir in %{_localstatedir}/log/smartmet %{_localstatedir}/smartmet /brainstorm
 done
 
 %changelog
+* Wed Nov 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.11-2.fmi
+- Added a schema of the main configuration file settings read by smartmetd, installed as
+  config-schema/server.json; it extends the spine schema
+
 * Wed Nov 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.11-1.fmi
 - Fixed typos in messages, comments and identifiers
 

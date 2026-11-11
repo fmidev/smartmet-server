@@ -99,6 +99,8 @@ install:
 	@mkdir -p $(sysconfdir)/smartmet
 	@mkdir -p $(sysconfdir)/logrotate.d
 	$(INSTALL_DATA) etc/smartmet-server-access-log-rotate $(sysconfdir)/logrotate.d/smartmet-server
+	@mkdir -p $(datadir)/smartmet/config-schema
+	$(INSTALL_DATA) cnf/config-schema.json $(datadir)/smartmet/config-schema/server.json
 
 
 test:
