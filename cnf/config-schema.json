@@ -34,7 +34,7 @@
       "trustedproxies": {
         "type": "oneOf",
         "hostOverride": true,
-        "defaultDoc": "every IPv4 peer (X-Forwarded-For can then be spoofed)",
+        "defaultDoc": "loopback and private networks (127.0.0.0/8, ::1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7)",
         "doc": "Peers (CIDR) whose X-Forwarded-For is trusted for the client address.",
         "options": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
       },
