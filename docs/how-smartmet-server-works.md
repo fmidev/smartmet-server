@@ -791,7 +791,7 @@ authentication). `what=list` lists what is available on that server.
 | `/admin?what=activerequests` | Requests running now and for how long. |
 | `/admin?what=lastrequests&minutes=10` | Recent requests per URL. |
 | `/admin?what=engineinfo` | Which engines are loaded and ready. |
-| `/admin?what=packages`, `changelog` | Installed SmartMet packages and their recent changes. |
+| `/admin?what=packages`, `changelog` | SmartMet packages the running server has loaded, and their recent changelog entries. |
 | `/admin?what=waitforready` | Whether initialisation has finished. |
 | `/admin?what=pause`, `continue` | Take a backend or frontend out of rotation and back. |
 
