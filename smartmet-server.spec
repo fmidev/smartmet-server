@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-%{DIRNAME}
 Summary: SmartMet HTTP server
 Name: %{SPECNAME}
-Version: 26.11.26
+Version: 26.12.3
 Release: 1%{?dist}.fmi
 License: MIT
 Group: System Environment/Daemons
@@ -31,8 +31,8 @@ BuildRequires: elfutils-devel
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: openssl-devel
 BuildRequires: systemd
-BuildRequires: smartmet-library-macgyver-devel >= 26.11.26
-BuildRequires: smartmet-library-spine-devel >= 26.11.26
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-spine-devel >= 26.12.3
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-program-options
 Requires: %{smartmet_boost}-regex
@@ -42,8 +42,8 @@ Requires: %{smartmet_fmt}
 Requires: glibc
 Requires: jemalloc
 Requires: openssl-libs
-Requires: smartmet-library-macgyver >= 26.11.26
-Requires: smartmet-library-spine >= 26.11.26
+Requires: smartmet-library-macgyver >= 26.12.3
+Requires: smartmet-library-spine >= 26.12.3
 Provides: smartmetd
 Obsoletes: smartmet-brainstorm-server < 16.11.1
 Obsoletes: smartmet-brainstorm-server-debuginfo < 16.11.1
@@ -56,8 +56,8 @@ Requires(pre): shadow-utils
 #TestRequires: python3
 #TestRequires: curl >= 7.42.0
 #TestRequires: smartmet-utils-devel
-#TestRequires: smartmet-library-macgyver-devel >= 26.11.26
-#TestRequires: smartmet-library-spine-devel >= 26.11.26
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.3
+#TestRequires: smartmet-library-spine-devel >= 26.12.3
 
 %description
 SmartMet server
@@ -110,6 +110,9 @@ for dir in %{_localstatedir}/log/smartmet %{_localstatedir}/smartmet /brainstorm
 done
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Thu Nov 26 2026 Andri Pavenis <andri.pavenis@fmi.fi> - 26.11.26-1.fmi
 - Improve request cancelation support (timeout, dropped connections)
 
