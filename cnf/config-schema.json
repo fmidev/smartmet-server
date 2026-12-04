@@ -1,0 +1,54 @@
+{
+  "schema": "smartmet-config-schema/1",
+  "module": "server",
+  "package": "smartmet-server",
+  "format": "libconfig",
+  "doc": "The server's main configuration file (smartmet.conf, backend.conf, frontend.conf): the spine settings and those read by smartmetd itself.",
+  "extends": ["spine"],
+  "root": {
+    "type": "group",
+    "settings": {
+      "server_threads": { "type": "int", "default": 6, "min": 1, "doc": "Threads accepting and reading connections." },
+      "logmemoryuse": { "type": "int", "default": 0, "unit": "minutes", "min": 0, "doc": "Log memory use with this period in minutes; 0 disables." },
+      "logmemoryfields": {
+        "type": "array",
+        "items": { "type": "string" },
+        "default": ["RssAnon", "RssFile"],
+        "doc": "Fields of /proc/self/status to log."
+      },
+      "keepalive": {
+        "type": "group",
+        "doc": "Persistent HTTP connections.",
+        "settings": {
+          "enabled": { "type": "bool", "default": true },
+          "timeout": { "type": "int", "default": 30, "unit": "seconds", "min": 1, "doc": "Idle connections are closed after this." },
+          "maxrequests": { "type": "int", "default": 1000, "min": 0, "doc": "Requests per connection; 0 = unlimited." }
+        }
+      },
+      "maxconnections": {
+        "type": "int",
+        "min": 0,
+        "defaultDoc": "3/4 of the open file limit (RLIMIT_NOFILE), at least 64; 4000 if the limit is infinite",
+        "doc": "Simultaneously open client connections; 0 = unlimited."
+      },
+      "trustedproxies": {
+        "type": "oneOf",
+        "hostOverride": true,
+        "defaultDoc": "loopback and private networks (127.0.0.0/8, ::1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7)",
+        "doc": "Peers (CIDR) whose X-Forwarded-For is trusted for the client address.",
+        "options": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+      },
+      "maxheadersize": {
+        "type": "int",
+        "default": 65536,
+        "unit": "bytes",
+        "min": 0,
+        "doc": "Largest request header section; a client exceeding it gets a 431 and the connection is closed. 0 = unlimited."
+      },
+      "coredump_filter": {
+        "type": "int",
+        "removed": "set COREDUMP_FILTER in the environment of the systemd service instead (removed in smartmet-server 25.8.20)"
+      }
+    }
+  }
+}
