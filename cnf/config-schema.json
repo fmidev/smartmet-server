@@ -9,7 +9,7 @@
     "type": "group",
     "settings": {
       "server_threads": { "type": "int", "default": 6, "min": 1, "doc": "Threads accepting and reading connections." },
-      "logmemoryuse": { "type": "int", "default": 0, "unit": "seconds", "min": 0, "doc": "Log memory use with this period; 0 disables." },
+      "logmemoryuse": { "type": "int", "default": 0, "unit": "minutes", "min": 0, "doc": "Log memory use with this period in minutes; 0 disables." },
       "logmemoryfields": {
         "type": "array",
         "items": { "type": "string" },
@@ -28,7 +28,7 @@
       "maxconnections": {
         "type": "int",
         "min": 0,
-        "defaultDoc": "3/4 of the open file limit (RLIMIT_NOFILE), at least 64",
+        "defaultDoc": "3/4 of the open file limit (RLIMIT_NOFILE), at least 64; 4000 if the limit is infinite",
         "doc": "Simultaneously open client connections; 0 = unlimited."
       },
       "trustedproxies": {
@@ -38,9 +38,13 @@
         "doc": "Peers (CIDR) whose X-Forwarded-For is trusted for the client address.",
         "options": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
       },
-      "maxheadersize": { "type": "int", "default": 16384, "unit": "bytes", "min": 0 },
-      "request_timeout": { "type": "int", "default": 0, "unit": "seconds", "min": 0, "doc": "Time limit for handling a request; 0 = none." },
-      "cancel_on_disconnect": { "type": "bool", "default": false, "doc": "Stop handling a request when the client disconnects." },
+      "maxheadersize": {
+        "type": "int",
+        "default": 65536,
+        "unit": "bytes",
+        "min": 0,
+        "doc": "Largest request header section; a client exceeding it gets a 431 and the connection is closed. 0 = unlimited."
+      },
       "coredump_filter": {
         "type": "int",
         "removed": "set COREDUMP_FILTER in the environment of the systemd service instead (removed in smartmet-server 25.8.20)"
