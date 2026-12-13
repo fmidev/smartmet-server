@@ -128,33 +128,44 @@ class MaxEventFreq
 MaxEventFreq<10> maxEventFreq(60);
 
 [[noreturn]] void bad_alloc_new_handler()
-try
 {
   using namespace SmartMet::Spine;
 
-  maxEventFreq.check();
+  // Too many out of memory errors in a short time: give up. The std::terminate handler logs.
+  try
+  {
+    maxEventFreq.check();
+  }
+  catch (...)
+  {
+    std::cerr << "Too many out of memory errors in short time\n";
+    std::terminate();
+  }
 
-  // Print out the active requests (only once in case of multiple terminate calls)
-  const ActiveRequests::Requests requests = reactor->getActiveRequests();
-  std::cout << log_time_str() << ANSI_BOLD_ON << ANSI_FG_RED
-            << " Active requests at the time of throwing std::bad_alloc" << ANSI_BOLD_OFF
-            << ANSI_FG_DEFAULT << '\n';
-  std::cout << requests << '\n';
+  // Logging needs memory too. If it fails, the std::bad_alloc must still be thrown, so that
+  // only the allocation which failed fails instead of the whole server. (The throw used to be
+  // inside a function try block, whose handler caught it and terminated on every error.)
+  try
+  {
+    // Print out the active requests
+    const ActiveRequests::Requests requests = reactor->getActiveRequests();
+    std::cout << log_time_str() << ANSI_BOLD_ON << ANSI_FG_RED
+              << " Active requests at the time of throwing std::bad_alloc" << ANSI_BOLD_OFF
+              << ANSI_FG_DEFAULT << '\n';
+    std::cout << requests << '\n';
 
-  const std::string backtrace = Backtrace::make_backtrace();
-  std::cout << log_time_str() << ANSI_BOLD_ON << ANSI_FG_RED
-            << " Backtrace at the time of throwing std::bad_alloc" << ANSI_BOLD_OFF
-            << ANSI_FG_DEFAULT << '\n';
-  std::cout << backtrace << '\n';
+    const std::string backtrace = Backtrace::make_backtrace();
+    std::cout << log_time_str() << ANSI_BOLD_ON << ANSI_FG_RED
+              << " Backtrace at the time of throwing std::bad_alloc" << ANSI_BOLD_OFF
+              << ANSI_FG_DEFAULT << '\n';
+    std::cout << backtrace << '\n';
+  }
+  catch (...)
+  {
+    std::cerr << "Failed to log the out of memory error\n";
+  }
 
   throw std::bad_alloc();
-}
-catch (...)
-{
-  // This is a fallback in case the std::bad_alloc handler fails
-  std::cerr << "Failed to throw std::bad_alloc from terminate_new_handler or too many out of "
-               "memory errors in short time\n";
-  std::terminate();
 }
 
 [[noreturn]] void terminate_new_handler()
