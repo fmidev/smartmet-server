@@ -629,6 +629,18 @@ void AsyncConnection::handleIncompleteRequest()
 
 void AsyncConnection::handleReadError(const boost::system::error_code& e)
 {
+  // No request can arrive on this connection any more. Cancel the timer, whose pending
+  // handler holds a reference to the connection, and close the socket now. Otherwise a socket
+  // the client has closed stays in CLOSE_WAIT until the (keep-alive) timeout expires, and
+  // such sockets count against the connection limit: with clients which close the
+  // connection after each request, a busy server ends up refusing connections with 503.
+  {
+    SmartMet::Spine::WriteLock lock(itsMutex);
+    ++itsTimerGeneration;
+    itsTimeoutTimer->cancel();
+  }
+  closeSocket();
+
   if (e == boost::asio::error::eof)
   {
     // Peer closed the socket or timeout has occurred
