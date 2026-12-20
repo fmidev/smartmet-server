@@ -261,6 +261,12 @@ when
   polled with `POLLRDHUP` at most once a second, which also notices a close behind unread
   data (a pipelined request, a TLS close_notify).
 
+With disconnect cancellation enabled the pool worker also probes once immediately
+before dispatch, before the connection hooks and plugin. Abandoned requests still
+occupy queue slots until dequeued. The probe consumes no pipelined input. It
+does not change the polling interval for work already running. A proxy must
+propagate the disconnect by closing its backend connection.
+
 In a pool worker spine's `RequestWatcher` notices the deadline and polls the socket, and
 the check only reads the state it sets, which costs about 5 ns. Elsewhere the check reads
 the clock (about 20 ns) and polls the socket itself. Check where an iteration takes at

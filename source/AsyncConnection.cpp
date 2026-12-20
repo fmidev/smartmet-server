@@ -120,8 +120,7 @@ AsyncConnection::AsyncConnection(Private /*unused*/,
                  adminExecutor,
                  slowExecutor,
                  fastExecutor),
-      itsSentBytes(0),
-      itsPrematurelyDisconnected(false)
+      itsSentBytes(0)
 {
 }
 
@@ -929,29 +928,14 @@ void AsyncConnection::handleCompletedRead(SmartMet::Spine::HandlerView& theHandl
       itsTimeoutTimer->cancel();
     }
 
-    // See if client has prematurely disconnected
+    // A worker may have waited in the pool longer than the client waited
+    // for the response. Probe before hooks and plugin dispatch, without
+    // consuming pipelined input. As in createCancellationToken, a FIN can
+    // also mean a legitimate half-close, so respect the handler's policy.
+    if (theHandlerView.getCancelOnDisconnect() && clientHasDisconnected(socket().native_handle()))
     {
-      boost::lock_guard<boost::mutex> lock(itsDisconnectMutex);
-      if (!itsPrematurelyDisconnected)
-      {
-        // Cancel the client disconnect notify handler
-        socket().cancel();
-      }
-      else
-      {
-        if (theHandlerView.isCatchNoMatch())
-        {
-          // Say nothing here, we are not interested if connection was closed before frontend
-          // handling
-        }
-        else
-        {
-          reportInfo("Client '" + itsRequest->getClientIP() +
-                     "' has already disconnected, not calling the plugin " +
-                     theHandlerView.getPluginName());
-        }
-        return;
-      }
+      closeSocket();
+      return;
     }
 
     // Call connection started - hooks
@@ -2209,56 +2193,6 @@ void AsyncConnection::scheduleChunkedChunkGetter()
         BCP, "Operation failed! AsyncConnection::scheduleChunkedChunkGetter aborted", nullptr);
     std::cerr << ex.getStackTrace();
     // std::cerr << "Operation failed! AsyncConnection::scheduleChunkedChunkGetter aborted\n";
-  }
-}
-
-void AsyncConnection::notifyClientDisconnect(const boost::system::error_code& e,
-                                             std::size_t /* bytes_transferred */)
-{
-  try
-  {
-    // If this function is called, either client sent something after the fully parsed request or
-    // client disconnect
-    // has been signaled
-    boost::lock_guard<boost::mutex> lock(itsDisconnectMutex);
-    if (e)
-    {
-      // Some error occurred, the client may have disconnected
-      if (e == boost::asio::error::operation_aborted)
-      {
-        // Pass
-      }
-      else
-      {
-        // This handler was not cancelled, the client has definitely disconnected
-        itsPrematurelyDisconnected = true;
-      }
-    }
-    else
-    {
-      // Client sent something, ignore it and go back to listen
-      if (itsEncryptionEnabled)
-      {
-        itsSocket.async_read_some(boost::asio::buffer(itsSocketBuffer),
-                                  [me = shared_from_this()](const boost::system::error_code& err,
-                                                            std::size_t bytes_transferred)
-                                  { me->notifyClientDisconnect(err, bytes_transferred); });
-      }
-      else
-      {
-        socket().async_read_some(boost::asio::buffer(itsSocketBuffer),
-                                 [me = shared_from_this()](const boost::system::error_code& err,
-                                                           std::size_t bytes_transferred)
-                                 { me->notifyClientDisconnect(err, bytes_transferred); });
-      }
-    }
-  }
-  catch (...)
-  {
-    Fmi::Exception ex(
-        BCP, "Operation failed! AsyncConnection::notifyClientDisconnect aborted", nullptr);
-    std::cerr << ex.getStackTrace();
-    // std::cerr << "Operation failed! AsyncConnection::notifyClientDisconnect aborted\n";
   }
 }
 

@@ -55,7 +55,7 @@ plugins:
 };
 EOF
     mkdir -p cancellation-logs
-    timeout $waittime "$smartmetd" -d -v -c ./cancellation.conf >>cancellation.out 2>&1 &
+    timeout $waittime "$smartmetd" -d -v -N 1 -c ./cancellation.conf >>cancellation.out 2>&1 &
     childpid=$!
     for i in $(seq 1 100) ; do
         if curl -s -o /dev/null "http://localhost:$port/cancel/none" ; then return ; fi
@@ -171,6 +171,16 @@ check $result "serviceinfo through /admin shows the time limit"
 grep -q '"/cancel"' cancellation-info.body && ! grep -q "Request timeout" cancellation-info.body && result=ok || result=fail
 check $result "serviceinfo through /info does not show the time limits"
 
+stop_server
+
+start_server "" "request_timeout = 0;"
+python3 queued-disconnect.py "$port" off && result=ok || result=fail
+check $result "a half-closed client receives its response by default"
+stop_server
+
+start_server "" "request_timeout = 0; cancel_on_disconnect = true;"
+python3 queued-disconnect.py "$port" on && result=ok || result=fail
+check $result "disconnected queued clients do not reach the plugin"
 stop_server
 
 rm -f cancellation-*.body

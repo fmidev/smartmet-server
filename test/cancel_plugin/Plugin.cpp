@@ -14,6 +14,7 @@
 #include <spine/Reactor.h>
 #include <spine/SmartMetPlugin.h>
 #include <chrono>
+#include <cstdio>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
@@ -83,6 +84,8 @@ class Plugin : public SmartMetPlugin
                       const SmartMet::Spine::HTTP::Request& theRequest,
                       SmartMet::Spine::HTTP::Response& theResponse) override
   {
+    if (const auto marker = theRequest.getParameter("marker"))
+      std::fprintf(stderr, "entered %s\n", marker->c_str());
     const auto resource = theRequest.getResource();
     const auto seconds = theRequest.getParameter("seconds");
     const auto end =

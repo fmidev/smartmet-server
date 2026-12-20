@@ -480,16 +480,6 @@ class AsyncConnection : public Connection, public std::enable_shared_from_this<A
 
   // ======================================================================
   /*!
-   * \brief Auxiliary function to see if client disconnected while
-   * waiting in the queue
-   *
-   */
-  // ======================================================================
-
-  void notifyClientDisconnect(const boost::system::error_code& e, std::size_t bytes_transferred);
-
-  // ======================================================================
-  /*!
    * \brief Fire the response's deferred access-log finalizer (if any) with
    * the total number of body bytes streamed. Runs at most once; safe to
    * call from every stream terminal path (normal completion and errors).
@@ -542,12 +532,6 @@ class AsyncConnection : public Connection, public std::enable_shared_from_this<A
 
   /// Handle to the server instance which spawned this connection
   /* AsyncServer* itsServer; */
-
-  /// Boolean to see if client has disconnected while waiting in the queue
-  bool itsPrematurelyDisconnected;
-
-  /// Mutex for the client disconnect boolean
-  mutable boost::mutex itsDisconnectMutex;
 };
 
 }  // namespace Server
