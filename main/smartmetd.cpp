@@ -1,3 +1,8 @@
+#include <cerrno>
+#include <cstdint>
+#include <poll.h>
+#include <sys/eventfd.h>
+#include <unistd.h>
 #include "AsyncServer.h"
 #include "Server.h"
 #include <boost/thread.hpp>
@@ -47,6 +52,9 @@ std::unique_ptr<SmartMet::Spine::Reactor> reactor;
 std::unique_ptr<Fmi::AsyncTaskGroup> tasks;
 
 std::atomic<int> last_signal(0);
+static_assert(std::atomic<int>::is_always_lock_free);
+// Keep the descriptor valid for the lifetime of the signal handlers.
+const int signal_fd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
 
 // Allowed core dump signals. Note that we choose to ignore SIGBUS though due to
 // NFS problems, and SIGQUIT since we want to allow quitting via keyboard
@@ -71,7 +79,12 @@ void crash_signal_handler(int sig)
 
 void signal_handler(int sig)
 {
+  const int saved_errno = errno;
   last_signal = sig;
+  const std::uint64_t one = 1;
+  const auto written = ::write(signal_fd, &one, sizeof(one));
+  (void)written;
+  errno = saved_errno;
 }
 // Block all signals except profiling
 void block_signals()
@@ -400,12 +413,15 @@ int main(int argc, char* argv[])
 
     while (true)
     {
-      // Note: this replaced a select() that returned early on EINTR. Unlike select(),
-      // std::this_thread::sleep_for loops over nanosleep with the remaining time and does
-      // not return early on a signal, so reacting to SIGTERM/SIGINT may be delayed by up to
-      // one second. This is acceptable for shutdown; do not switch back to select() without
-      // reconsidering that trade-off.
-      std::this_thread::sleep_for(std::chrono::milliseconds{1000});
+      // Wake even when another thread receives the signal. Keep the periodic
+      // task check as a fallback if eventfd creation failed.
+      pollfd wake{signal_fd, POLLIN, 0};
+      if (::poll(&wake, 1, 1000) > 0 && (wake.revents & POLLIN))
+      {
+        std::uint64_t count;
+        const auto drained = ::read(signal_fd, &count, sizeof(count));
+        (void)drained;
+      }
       tasks->handle_finished();
       // FIXME: handle case when all tasks have ended
 
