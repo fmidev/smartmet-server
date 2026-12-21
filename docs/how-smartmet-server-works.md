@@ -802,8 +802,8 @@ The [admin requests guide](Admin-Requests.md) describes each request with exampl
 
 ### Health checks
 
-* `/` always answers `200 OK`; the state is in the text, so checks must compare the text,
-  not the status.
+* On a backend or a frontend `/` always answers `200 OK`; the state is in the text, so checks
+  must compare the text, not the status. A server with neither plugin answers `/` with `404`.
   * A **backend** answers exactly `SmartMet Server` when it is ready, and
     `SmartMet Server initializing`, `SmartMet Server paused` or
     `SmartMet Server shutting down` otherwise. Match the whole text.
@@ -938,8 +938,8 @@ run should use conditional requests (§3).
 
 ### "The values look wrong"
 
-* Which producer answered? Add `producer` to `param` in timeseries
-  (`param=producer,origintime,temperature`). Without `producer=`, the first covering
+* Which producer answered? Add `model` to `param` in timeseries
+  (`param=model,origintime,temperature`; for grid data the name is `producer`). Without `producer=`, the first covering
   producer is used (§5), which may not be the one you expected.
 * Interpolation (§10): compare with `lonlat` at an exact grid point, or ask for the
   nearest-point value.
