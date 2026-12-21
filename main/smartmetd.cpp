@@ -1,6 +1,7 @@
 #include "AsyncServer.h"
 #include "Server.h"
 #include <boost/thread.hpp>
+#include <gis/GdalRegister.h>
 #include <macgyver/AnsiEscapeCodes.h>
 #include <macgyver/AsyncTask.h>
 #include <macgyver/AsyncTaskGroup.h>
@@ -22,7 +23,6 @@
 #include <cstring>
 #include <exception>
 #include <functional>
-#include <gdal.h>
 #include <iostream>
 #include <libconfig.h++>
 #include <memory>
@@ -316,7 +316,7 @@ int main(int argc, char* argv[])
     // Ensure that the registered static object cleanup is done before the exit
     Fmi::StaticCleanup::AtExit cleanup;
 
-    GDALAllRegister();
+    Fmi::gdalRegisterAll();
 
     // Parse options
 

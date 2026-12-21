@@ -20,6 +20,7 @@ override LDFLAGS_PROFILE += -rdynamic
 
 LIBS += $(PREFIX_LDFLAGS) \
 	-lsmartmet-spine \
+	-lsmartmet-gis \
 	-lsmartmet-macgyver \
 	$(CONFIGPP_LIBS) \
 	$(GDAL_LIBS) \
