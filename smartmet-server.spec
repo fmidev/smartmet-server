@@ -2,8 +2,8 @@
 %define SPECNAME smartmet-%{DIRNAME}
 Summary: SmartMet HTTP server
 Name: %{SPECNAME}
-Version: 26.12.21
-Release: 2%{?dist}.fmi
+Version: 26.12.24
+Release: 1%{?dist}.fmi
 License: MIT
 Group: System Environment/Daemons
 URL: https://github.com/fmidev/smartmet-server
@@ -114,6 +114,10 @@ for dir in %{_localstatedir}/log/smartmet %{_localstatedir}/smartmet /brainstorm
 done
 
 %changelog
+* Thu Dec 24 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.24-1.fmi
+- With cancel_on_disconnect enabled, a request whose client has disconnected while the request waited in the queue is no longer passed to the plugin
+- The server reacts to SIGTERM and SIGINT at once instead of within a second
+
 * Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-2.fmi
 - An out of memory error now fails only the allocation which ran out of memory, as intended, instead of terminating the server every time
 - A connection closed by the client is closed at once instead of staying open until the keep-alive timeout, so such connections no longer fill the connection limit
