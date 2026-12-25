@@ -201,6 +201,14 @@ void AsyncConnection::handleTimer(const boost::system::error_code& err, std::uin
 
     hasTimedOut = true;
 
+    if (itsEncryptionEnabled && !itsHandshakeDone)
+    {
+      // Nothing can be sent before the handshake is complete: writing a reply would block
+      // this io thread until the client continues the handshake.
+      closeSocket();
+      return;
+    }
+
     if (itsIdle)
     {
       // The keep-alive timeout of an idle persistent connection expired before the
@@ -300,6 +308,7 @@ void AsyncConnection::handleHandshake(const boost::system::error_code& error)
   if (!error)
   {
     // Handshake is ok. Start socket reading
+    itsHandshakeDone = true;
     startRead();
   }
   else
@@ -924,6 +933,12 @@ void AsyncConnection::handleCompletedRead(SmartMet::Spine::HandlerView& theHandl
     // alone cannot stop.
     {
       SmartMet::Spine::WriteLock lock(itsMutex);
+
+      // The request waited in the pool until the timeout: the client has already been sent
+      // a 408 and the connection has been closed.
+      if (hasTimedOut)
+        return;
+
       ++itsTimerGeneration;
       itsTimeoutTimer->cancel();
     }

@@ -32,6 +32,7 @@ if [ ! -f cancel_plugin/cancel_plugin.so ] ; then
 fi
 
 port=8078
+scheme=http
 childpid=
 
 # Start the server with the given server wide and plugin specific settings
@@ -58,7 +59,7 @@ EOF
     timeout $waittime "$smartmetd" -d -v -N 1 -c ./cancellation.conf >>cancellation.out 2>&1 &
     childpid=$!
     for i in $(seq 1 100) ; do
-        if curl -s -o /dev/null "http://localhost:$port/cancel/none" ; then return ; fi
+        if curl -s -k -o /dev/null "$scheme://localhost:$port/cancel/none" ; then return ; fi
         sleep 0.2
     done
 }
@@ -182,6 +183,26 @@ start_server "" "request_timeout = 0; cancel_on_disconnect = true;"
 python3 queued-disconnect.py "$port" on && result=ok || result=fail
 check $result "disconnected queued clients do not reach the plugin"
 stop_server
+
+# Connection timeouts
+start_server "timeout = 2;" "request_timeout = 0;"
+python3 connection-timeouts.py "$port" queued && result=ok || result=fail
+check $result "a queued request which has timed out does not reach the plugin"
+stop_server
+
+if openssl req -x509 -newkey rsa:2048 -nodes -keyout cancellation-key.pem -out cancellation-cert.pem \
+        -days 2 -subj /CN=localhost >/dev/null 2>&1 ; then
+    scheme=https
+    start_server "timeout = 2; encryption: { enabled = true; certificatefile = \"$PWD/cancellation-cert.pem\"; privatekeyfile = \"$PWD/cancellation-key.pem\"; };" \
+                 "request_timeout = 0;"
+    python3 connection-timeouts.py "$port" tls && result=ok || result=fail
+    check $result "unfinished TLS handshakes do not stop the server"
+    stop_server
+    scheme=http
+else
+    echo "  SKIP  unfinished TLS handshakes, no openssl command"
+fi
+rm -f cancellation-key.pem cancellation-cert.pem
 
 rm -f cancellation-*.body
 

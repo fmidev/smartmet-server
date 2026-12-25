@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-%{DIRNAME}
 Summary: SmartMet HTTP server
 Name: %{SPECNAME}
-Version: 26.12.24
+Version: 26.12.25
 Release: 1%{?dist}.fmi
 License: MIT
 Group: System Environment/Daemons
@@ -32,7 +32,7 @@ BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: openssl-devel
 BuildRequires: systemd
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3-3
-BuildRequires: smartmet-library-spine-devel >= 26.12.3
+BuildRequires: smartmet-library-spine-devel >= 26.12.25-2
 BuildRequires: smartmet-library-gis-devel >= 26.12.21-2
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-program-options
@@ -44,7 +44,7 @@ Requires: glibc
 Requires: jemalloc
 Requires: openssl-libs
 Requires: smartmet-library-macgyver >= 26.12.3-3
-Requires: smartmet-library-spine >= 26.12.3
+Requires: smartmet-library-spine >= 26.12.25-2
 Requires: smartmet-library-gis >= 26.12.21-2
 Provides: smartmetd
 Obsoletes: smartmet-brainstorm-server < 16.11.1
@@ -59,7 +59,7 @@ Requires(pre): shadow-utils
 #TestRequires: curl >= 7.42.0
 #TestRequires: smartmet-utils-devel
 #TestRequires: smartmet-library-macgyver-devel >= 26.12.3-3
-#TestRequires: smartmet-library-spine-devel >= 26.12.3
+#TestRequires: smartmet-library-spine-devel >= 26.12.25-2
 
 %description
 SmartMet server
@@ -114,6 +114,11 @@ for dir in %{_localstatedir}/log/smartmet %{_localstatedir}/smartmet /brainstorm
 done
 
 %changelog
+* Fri Dec 25 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.25-1.fmi
+- Requests which timed out while waiting for a worker are not handled anymore
+- TLS connections are closed without a reply if the handshake does not finish in time
+- Logging an out of memory error no longer waits for locks the thread may hold
+
 * Thu Dec 24 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.24-1.fmi
 - With cancel_on_disconnect enabled, a request whose client has disconnected while the request waited in the queue is no longer passed to the plugin
 - The server reacts to SIGTERM and SIGINT at once instead of within a second

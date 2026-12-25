@@ -144,6 +144,18 @@ MaxEventFreq<10> maxEventFreq(60);
 {
   using namespace SmartMet::Spine;
 
+  // The logging below allocates memory too. If that fails, only throw: logging again would
+  // recurse, and the locks taken for the logging may be held by this very thread.
+  static thread_local bool logging = false;
+  if (logging)
+    throw std::bad_alloc();
+
+  struct LoggingScope
+  {
+    LoggingScope() { logging = true; }
+    ~LoggingScope() { logging = false; }
+  } scope;
+
   // Too many out of memory errors in a short time: give up. The std::terminate handler logs.
   try
   {
@@ -160,12 +172,16 @@ MaxEventFreq<10> maxEventFreq(60);
   // inside a function try block, whose handler caught it and terminated on every error.)
   try
   {
-    // Print out the active requests
-    const ActiveRequests::Requests requests = reactor->getActiveRequests();
+    // Print out the active requests. The allocation which failed may have been made while
+    // holding the lock of the active requests, hence the lock must not be waited for.
     std::cout << log_time_str() << ANSI_BOLD_ON << ANSI_FG_RED
               << " Active requests at the time of throwing std::bad_alloc" << ANSI_BOLD_OFF
               << ANSI_FG_DEFAULT << '\n';
-    std::cout << requests << '\n';
+    const auto requests = reactor->tryGetActiveRequests();
+    if (requests)
+      std::cout << *requests << '\n';
+    else
+      std::cout << "Not available, the list is being modified\n";
 
     const std::string backtrace = Backtrace::make_backtrace();
     std::cout << log_time_str() << ANSI_BOLD_ON << ANSI_FG_RED

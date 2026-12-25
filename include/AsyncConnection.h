@@ -287,6 +287,9 @@ class AsyncConnection : public Connection, public std::enable_shared_from_this<A
   void rejectRequest(SmartMet::Spine::HTTP::Status theStatus);
   void logRejectedRequest(SmartMet::Spine::HTTP::Status theStatus);
 
+  // Set once the TLS handshake is complete, nothing can be sent before it
+  std::atomic<bool> itsHandshakeDone{false};
+
   // ======================================================================
   /*!
    * \brief Function to send simple prepared simple reply to the client
