@@ -117,8 +117,6 @@ done
 * Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-1.fmi
 - The work needed for reading a request no longer depends on the number of pieces it arrives in
 - Wait a while before accepting connections again if the process is out of file descriptors, and log it
-
-* Fri Dec 25 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.25-1.fmi
 - Requests which timed out while waiting for a worker are not handled anymore
 - TLS connections are closed without a reply if the handshake does not finish in time
 - Logging an out of memory error no longer waits for locks the thread may hold

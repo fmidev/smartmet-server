@@ -69,7 +69,10 @@ if sys.argv[2] == "queued":
     assert b"entered late" not in markers(), markers()
 elif sys.argv[2] == "pieces":
     # The work must not depend on the number of pieces the request arrives in
-    head = b"POST /cancel/none HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n"
+    head = (
+        b"POST /cancel/none HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n"
+        b"Content-Type: application/x-www-form-urlencoded\r\n"
+    )
     large = head
     while len(large) < 60000:
         large += b"X-Header-%d: %s\r\n" % (len(large), b"a" * 40)

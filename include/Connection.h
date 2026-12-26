@@ -12,6 +12,7 @@
 #include <boost/asio.hpp>
 #include <boost/asio/ssl.hpp>
 #include <macgyver/ThreadPool.h>
+#include <spine/HTTP.h>
 #include <spine/Thread.h>
 #include <array>
 #include <atomic>
