@@ -350,6 +350,27 @@ entry = [r for r in logged if r["URL"] == "/info?what=logged400"]
 check("a request rejected for a missing Host is in the access log",
       len(entry) == 1 and entry[0]["Status"] == 400, repr(entry))
 
+# HEAD of a stock reply must not have content either.
+replies, _ = exchange([b"HEAD /missing HTTP/1.1\r\nHost: h\r\n\r\n",
+                       b"GET /missing HTTP/1.1\r\nHost: h\r\n\r\n"])
+check("HEAD of a missing resource returns a 404 with no body",
+      status_of(replies[0]).startswith("HTTP/1.1 404") and replies[0].endswith(b"\r\n\r\n"),
+      repr(replies[0]))
+check("the response after HEAD of a missing resource is framed correctly",
+      status_of(replies[1]).startswith("HTTP/1.1 404"), repr(replies[1]))
+
+# A repeated gzip parameter used to close the connection without a response.
+replies, _ = exchange([b"GET /admin?what=list&gzip=1&gzip=1 HTTP/1.1\r\nHost: h\r\n"
+                       b"Accept-Encoding: gzip\r\n\r\n"])
+check("a repeated gzip parameter gets a response",
+      status_of(replies[0]).startswith("HTTP/1.1 200"), repr(head_of(replies[0])))
+
+# A handler which fails before setting the status gets a response too.
+replies, _ = exchange([b"GET /admin?what=list&what=list&format=a&format=b HTTP/1.1\r\n"
+                       b"Host: h\r\n\r\n"])
+check("a failing handler gets an error response",
+      status_of(replies[0]).startswith(("HTTP/1.1 4", "HTTP/1.1 5")), repr(replies[0]))
+
 # An unsupported expectation cannot be met (RFC 9110 10.1.1).
 replies, closed = exchange([b"POST /a HTTP/1.1\r\nHost: h\r\nExpect: something-else\r\n"
                             b"Content-Length: 5\r\n\r\n"])

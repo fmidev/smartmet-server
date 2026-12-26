@@ -102,8 +102,9 @@ std::string select_content_encoding(const SmartMet::Spine::HTTP::Request& reques
     }
 
     // The gzip=1 request parameter forces gzip compression regardless of size.
-    auto gzip = request.getParameter("gzip");
-    if (gzip && *gzip == "1")
+    // It may be repeated, which getParameter would not accept.
+    const auto gzip = request.getParameterList("gzip");
+    if (std::find(gzip.begin(), gzip.end(), "1") != gzip.end())
       return "gzip";
 
     // Small responses are not worth compressing
