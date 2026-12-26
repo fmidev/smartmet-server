@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-%{DIRNAME}
 Summary: SmartMet HTTP server
 Name: %{SPECNAME}
-Version: 26.12.25
+Version: 26.12.26
 Release: 1%{?dist}.fmi
 License: MIT
 Group: System Environment/Daemons
@@ -32,7 +32,7 @@ BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: openssl-devel
 BuildRequires: systemd
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3-3
-BuildRequires: smartmet-library-spine-devel >= 26.12.25-2
+BuildRequires: smartmet-library-spine-devel >= 26.12.26-1
 BuildRequires: smartmet-library-gis-devel >= 26.12.21-2
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-program-options
@@ -44,7 +44,7 @@ Requires: glibc
 Requires: jemalloc
 Requires: openssl-libs
 Requires: smartmet-library-macgyver >= 26.12.3-3
-Requires: smartmet-library-spine >= 26.12.25-2
+Requires: smartmet-library-spine >= 26.12.26-1
 Requires: smartmet-library-gis >= 26.12.21-2
 Provides: smartmetd
 Obsoletes: smartmet-brainstorm-server < 16.11.1
@@ -59,7 +59,7 @@ Requires(pre): shadow-utils
 #TestRequires: curl >= 7.42.0
 #TestRequires: smartmet-utils-devel
 #TestRequires: smartmet-library-macgyver-devel >= 26.12.3-3
-#TestRequires: smartmet-library-spine-devel >= 26.12.25-2
+#TestRequires: smartmet-library-spine-devel >= 26.12.26-1
 
 %description
 SmartMet server
@@ -114,6 +114,10 @@ for dir in %{_localstatedir}/log/smartmet %{_localstatedir}/smartmet /brainstorm
 done
 
 %changelog
+* Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-1.fmi
+- The work needed for reading a request no longer depends on the number of pieces it arrives in
+- Wait a while before accepting connections again if the process is out of file descriptors, and log it
+
 * Fri Dec 25 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.25-1.fmi
 - Requests which timed out while waiting for a worker are not handled anymore
 - TLS connections are closed without a reply if the handshake does not finish in time

@@ -14,7 +14,9 @@
 #include <boost/asio.hpp>
 #include <spine/Thread.h>
 #include <atomic>
+#include <chrono>
 #include <cstddef>
+#include <optional>
 
 namespace SmartMet::Spine
 {
@@ -88,6 +90,9 @@ class AsyncServer : public Server
 
   void handleAccept(const boost::system::error_code& err);
 
+  /// Accept connections again after a while when accepting one has failed
+  void retryAccept(const boost::system::error_code& err);
+
   void serverThreadFunction(unsigned index);
 
   /// The next connection to be accepted.
@@ -111,6 +116,11 @@ class AsyncServer : public Server
   // True while the connection limit is being hit, so the log gets one line per
   // episode instead of one per refused connection.
   std::atomic<bool> itsConnectionLimitReported{false};
+
+  // Delay before accepting connections again after an error, and the time the error was last
+  // logged. Used only by the accept handlers, which never run concurrently.
+  boost::asio::steady_timer itsAcceptTimer;
+  std::optional<std::chrono::steady_clock::time_point> itsAcceptErrorTime;
 };
 
 }  // namespace Server

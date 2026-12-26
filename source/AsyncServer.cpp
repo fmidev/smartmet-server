@@ -29,7 +29,8 @@ AsyncServer::AsyncServer(SmartMet::Spine::Options& theOptions,
                          SmartMet::Spine::Reactor& theReactor,
                          std::size_t numThreads)
     : Server(theOptions, theReactor),
-      numThreads(std::max(numThreads, std::size_t{1U}))
+      numThreads(std::max(numThreads, std::size_t{1U})),
+      itsAcceptTimer(itsIoService)
 {
   try
   {
@@ -213,6 +214,27 @@ void AsyncServer::serverThreadFunction(unsigned index)
   }
 }
 
+void AsyncServer::retryAccept(const boost::system::error_code& err)
+{
+  // Typically the process is out of file descriptors. The pending connection stays in the queue
+  // of the socket, hence trying again at once would fail the same way until something is closed.
+  const auto now = std::chrono::steady_clock::now();
+  if (!itsAcceptErrorTime || now - *itsAcceptErrorTime > std::chrono::minutes(1))
+  {
+    itsAcceptErrorTime = now;
+    std::cerr << Spine::log_time_str() << " Failed to accept a connection, trying again: "
+              << err.message() << std::endl;
+  }
+
+  itsAcceptTimer.expires_after(std::chrono::milliseconds(100));
+  itsAcceptTimer.async_wait(
+      [this](const boost::system::error_code& timerError)
+      {
+        if (!timerError)
+          startAccept();
+      });
+}
+
 void AsyncServer::handleAccept(const boost::system::error_code& e)
 {
   try
@@ -244,6 +266,12 @@ void AsyncServer::handleAccept(const boost::system::error_code& e)
         // Start processing the new connection
         itsNewConnection->start();
       }
+    }
+
+    if (e && e != boost::asio::error::connection_aborted)
+    {
+      retryAccept(e);
+      return;
     }
 
     // Go back to listen for the next connection

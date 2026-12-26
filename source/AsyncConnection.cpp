@@ -376,11 +376,11 @@ void AsyncConnection::handleRead(const boost::system::error_code& e, std::size_t
         return;
       }
 
-      // Try to parse the incoming message. parseOneRequest reads exactly one
+      // Try to parse the incoming message. The reader reads exactly one
       // message and says how much of the buffer it took, so anything a
       // pipelining client sent after it stays put for the next round instead of
       // being swallowed into this request's body.
-      auto parsedRequest = SmartMet::Spine::HTTP::parseOneRequest(itsBuffer);
+      auto parsedRequest = itsRequestReader.read(itsBuffer);
 
       if (parsedRequest.status == SmartMet::Spine::HTTP::ParsingStatus::COMPLETE)
       {
@@ -608,7 +608,9 @@ void AsyncConnection::scheduleRequest(SmartMet::Spine::HandlerView* handlerView)
 
 bool AsyncConnection::headerSectionTooLarge() const
 {
-  if (itsMaxHeaderSize == 0 || itsBuffer.size() <= itsMaxHeaderSize)
+  // A header section which has already been read was tested when it was received
+  if (itsMaxHeaderSize == 0 || itsBuffer.size() <= itsMaxHeaderSize ||
+      itsRequestReader.headComplete())
     return false;
 
   const std::string_view head(itsBuffer.data(), itsMaxHeaderSize);
@@ -682,8 +684,8 @@ bool AsyncConnection::handleExpectContinue()
 {
   try
   {
-    if (itsExpectHandled)
-      return true;
+    if (itsExpectHandled || !itsRequestReader.headComplete())
+      return true;  // Decided already, or the header section is still on its way
 
     const auto head = peekRequestHead(itsBuffer);
     if (!head.complete)

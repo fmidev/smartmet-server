@@ -133,6 +133,9 @@ class Connection
   /// Entire received data.
   std::string itsBuffer;
 
+  /// Reads the requests from the buffer, remembering what it has already handled
+  SmartMet::Spine::HTTP::RequestReader itsRequestReader;
+
   /// The incoming request.
   std::unique_ptr<SmartMet::Spine::HTTP::Request> itsRequest;
 

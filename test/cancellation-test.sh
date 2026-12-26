@@ -190,6 +190,19 @@ python3 connection-timeouts.py "$port" queued && result=ok || result=fail
 check $result "a queued request which has timed out does not reach the plugin"
 stop_server
 
+start_server "" "request_timeout = 0;"
+python3 connection-timeouts.py "$port" pieces "$(pgrep -P $childpid)" && result=ok || result=fail
+check $result "a request arriving in small pieces is read efficiently"
+stop_server
+
+filelimit=$(ulimit -Sn)
+ulimit -Sn 100
+start_server "maxconnections = 0;" "request_timeout = 0;"
+ulimit -Sn $filelimit
+python3 connection-timeouts.py "$port" files "$(pgrep -P $childpid)" && result=ok || result=fail
+check $result "running out of file descriptors does not keep the server busy"
+stop_server
+
 if openssl req -x509 -newkey rsa:2048 -nodes -keyout cancellation-key.pem -out cancellation-cert.pem \
         -days 2 -subj /CN=localhost >/dev/null 2>&1 ; then
     scheme=https
