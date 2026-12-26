@@ -1166,7 +1166,7 @@ void AsyncConnection::preparePendingHeaders()
   {
     itsPendingHeaders = itsResponse->headersToString();
   }
-  catch (const std::runtime_error&)
+  catch (const std::exception&)
   {
     reportInfo("Response status not set, defaulting to 501 Not Implemented");
     itsResponse->setStatus(SmartMet::Spine::HTTP::Status::not_implemented, true);
@@ -1806,7 +1806,7 @@ void AsyncConnection::startRegularReply()
     {
       headers = itsResponse->headersToString();
     }
-    catch (const std::runtime_error&)
+    catch (const std::exception&)
     {
       reportInfo("Response status not set, defaulting to 501 Not Implemented");
       itsResponse->setStatus(SmartMet::Spine::HTTP::Status::not_implemented, true);
