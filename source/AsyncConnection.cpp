@@ -2136,6 +2136,17 @@ void AsyncConnection::sendSimpleReply()
   }
 }
 
+// Give up on a response whose headers have already been sent. A status can no longer be
+// reported, closing the connection shows the client that the body is incomplete.
+void AsyncConnection::abortStream(const std::string& theReason)
+{
+  reportInfo(theReason + ", aborting the streamed response");
+  itsKeepAlive = false;
+  closeSocket();
+  finalizeStreamLogging();
+  notifyBackendFinished(itsResponse->getStreamingStatus());
+}
+
 void AsyncConnection::scheduleChunkGetter()
 {
   try
@@ -2156,14 +2167,8 @@ void AsyncConnection::scheduleChunkGetter()
       scheduled = itsSlowExecutor.schedule([me = shared_from_this()]() { me->getNextChunk(); });
     }
 
-    // Task queue was full, send busy response
     if (!scheduled)
-    {
-      // Aborting in the middle of the body leaves the response unframed
-      itsKeepAlive = false;
-      sendStockReply(SmartMet::Spine::HTTP::Status::service_unavailable);
-      reportInfo("Request queue was full, aborting chunked transfer");
-    }
+      abortStream("Request queue was full");
   }
   catch (...)
   {
@@ -2196,14 +2201,8 @@ void AsyncConnection::scheduleChunkedChunkGetter()
           itsSlowExecutor.schedule([me = shared_from_this()]() { me->getNextChunkedChunk(); });
     }
 
-    // Task queue was full, send busy response
     if (!scheduled)
-    {
-      // Aborting in the middle of the body leaves the response unframed
-      itsKeepAlive = false;
-      sendStockReply(SmartMet::Spine::HTTP::Status::service_unavailable);
-      reportInfo("Request queue was full, aborting chunked transfer");
-    }
+      abortStream("Request queue was full");
   }
   catch (...)
   {

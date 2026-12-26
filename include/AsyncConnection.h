@@ -470,6 +470,7 @@ class AsyncConnection : public Connection, public std::enable_shared_from_this<A
    */
   // ======================================================================
 
+  void abortStream(const std::string& theReason);
   void scheduleChunkGetter();
 
   // ======================================================================
