@@ -2099,18 +2099,19 @@ void AsyncConnection::sendSimpleReply()
     boost::system::error_code err;
 
     auto headerbuffer = itsResponse->headersToBuffer();
-    auto contentbuffer = itsResponse->contentToBuffer();
-
-    // No error checking here at the moment
     if (itsEncryptionEnabled)
-    {
       boost::asio::write(itsSocket, headerbuffer, err);
-      boost::asio::write(itsSocket, contentbuffer, err);
-    }
     else
-    {
       boost::asio::write(socket(), headerbuffer, err);
-      boost::asio::write(socket(), contentbuffer, err);
+
+    // A HEAD response has no content, the client would take it for the next response
+    if (!err && !itsHeadRequest)
+    {
+      auto contentbuffer = itsResponse->contentToBuffer();
+      if (itsEncryptionEnabled)
+        boost::asio::write(itsSocket, contentbuffer, err);
+      else
+        boost::asio::write(socket(), contentbuffer, err);
     }
 
     itsFinalStatus = err;
