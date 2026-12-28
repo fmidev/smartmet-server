@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-%{DIRNAME}
 Summary: SmartMet HTTP server
 Name: %{SPECNAME}
-Version: 26.12.26
+Version: 26.12.28
 Release: 1%{?dist}.fmi
 License: MIT
 Group: System Environment/Daemons
@@ -116,6 +116,12 @@ for dir in %{_localstatedir}/log/smartmet %{_localstatedir}/smartmet /brainstorm
 done
 
 %changelog
+* Mon Dec 28 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.28-1.fmi
+- A repeated gzip parameter is accepted instead of closing the connection
+- A 501 response is sent when a handler does not set the status
+- The content of stock replies is not sent in responses to HEAD requests
+- The connection is closed instead of writing a 503 response into a streamed body
+
 * Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-1.fmi
 - The work needed for reading a request no longer depends on the number of pieces it arrives in
 - Wait a while before accepting connections again if the process is out of file descriptors, and log it
