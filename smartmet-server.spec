@@ -60,6 +60,8 @@ Requires(pre): shadow-utils
 #TestRequires: smartmet-utils-devel
 #TestRequires: smartmet-library-macgyver-devel >= 26.12.3-3
 #TestRequires: smartmet-library-spine-devel >= 26.12.26-1
+# procps-ng provides pgrep used in the server tests
+#TestRequires: procps-ng
 
 %description
 SmartMet server
