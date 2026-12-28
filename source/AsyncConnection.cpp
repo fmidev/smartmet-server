@@ -192,9 +192,13 @@ void AsyncConnection::handleTimer(const boost::system::error_code& err, std::uin
 {
   try
   {
-    SmartMet::Spine::WriteLock lock(itsMutex);
     if (err == boost::asio::error::operation_aborted)
       return;
+
+    // Wait for a read handler in progress: it would otherwise be building a response to the
+    // same socket at the same time. If it handed the request on, the generation has changed.
+    std::lock_guard<std::mutex> handlerLock(itsHandlerMutex);
+    SmartMet::Spine::WriteLock lock(itsMutex);
 
     if (theGeneration != itsTimerGeneration)
       return;  // A stale firing that lost the race against a cancel or re-arm
@@ -325,6 +329,14 @@ void AsyncConnection::handleRead(const boost::system::error_code& e, std::size_t
 {
   try
   {
+    // Never at the same time as the timeout handler, see itsHandlerMutex
+    std::lock_guard<std::mutex> handlerLock(itsHandlerMutex);
+
+    // The timeout expired while the data was on its way to this handler: the timeout handler
+    // has answered the client or closed the socket, and the connection is not to be used.
+    if (!e && hasTimedOut)
+      return;
+
     if (itsServer->isShutdownRequested())
     {
       sendStockReply(SmartMet::Spine::HTTP::Status::shutdown);

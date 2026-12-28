@@ -20,6 +20,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <string>
 
 namespace SmartMet::Spine::HTTP
@@ -222,6 +223,12 @@ class Connection
 
   /// Mutex for this connection
   SmartMet::Spine::MutexType itsMutex;
+
+  /// Serializes the read handler and the timeout handler of the connection. The io service
+  /// is run by several threads, and a request may arrive just as the timeout expires: the
+  /// two handlers would then build a response and write to the socket at the same time.
+  /// Always locked before itsMutex.
+  std::mutex itsHandlerMutex;
 
   // Flag to signal if query the connection is handling is fast or slow
   bool itsQueryIsFast = false;
