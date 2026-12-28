@@ -62,6 +62,8 @@ Requires(pre): shadow-utils
 #TestRequires: smartmet-library-spine-devel >= 26.12.26-1
 # procps-ng provides pgrep used in the server tests
 #TestRequires: procps-ng
+# The certificate of the TLS handshake test is made with the openssl command
+#TestRequires: openssl
 
 %description
 SmartMet server
