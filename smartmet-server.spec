@@ -2,8 +2,8 @@
 %define SPECNAME smartmet-%{DIRNAME}
 Summary: SmartMet HTTP server
 Name: %{SPECNAME}
-Version: 26.12.28
-Release: 2%{?dist}.fmi
+Version: 26.12.30
+Release: 1%{?dist}.fmi
 License: MIT
 Group: System Environment/Daemons
 URL: https://github.com/fmidev/smartmet-server
@@ -32,7 +32,7 @@ BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: openssl-devel
 BuildRequires: systemd
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3-3
-BuildRequires: smartmet-library-spine-devel >= 26.12.26-1
+BuildRequires: smartmet-library-spine-devel >= 26.12.30-1
 BuildRequires: smartmet-library-gis-devel >= 26.12.21-2
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-program-options
@@ -44,7 +44,7 @@ Requires: glibc
 Requires: jemalloc
 Requires: openssl-libs
 Requires: smartmet-library-macgyver >= 26.12.3-3
-Requires: smartmet-library-spine >= 26.12.26-1
+Requires: smartmet-library-spine >= 26.12.30-1
 Requires: smartmet-library-gis >= 26.12.21-2
 Provides: smartmetd
 Obsoletes: smartmet-brainstorm-server < 16.11.1
@@ -59,7 +59,7 @@ Requires(pre): shadow-utils
 #TestRequires: curl >= 7.42.0
 #TestRequires: smartmet-utils-devel
 #TestRequires: smartmet-library-macgyver-devel >= 26.12.3-3
-#TestRequires: smartmet-library-spine-devel >= 26.12.26-1
+#TestRequires: smartmet-library-spine-devel >= 26.12.30-1
 # procps-ng provides pgrep used in the server tests
 #TestRequires: procps-ng
 # The certificate of the TLS handshake test is made with the openssl command
@@ -118,6 +118,9 @@ for dir in %{_localstatedir}/log/smartmet %{_localstatedir}/smartmet /brainstorm
 done
 
 %changelog
+* Wed Dec 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.30-1.fmi
+- A backend reporting high load prints the URLs and durations of its active requests to stderr, at most once per activerequests.high_load_report_interval seconds (default 300)
+
 * Mon Dec 28 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.28-2.fmi
 - The read handler and the timeout handler of a connection are no longer run at the same time
 

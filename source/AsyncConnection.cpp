@@ -504,6 +504,9 @@ void AsyncConnection::handleParsedRequest()
   {
     std::cout << Spine::log_time_str() << " Too many active requests, reporting high load\n";
     rejectRequest(SmartMet::Spine::HTTP::Status::high_load);
+    // The requests keeping a backend busy are printed, but only every now and then
+    if (!handlerView->isCatchNoMatch())
+      itsReactor.reportActiveRequests("Too many active requests, reporting high load");
     return;
   }
 
@@ -600,6 +603,10 @@ void AsyncConnection::scheduleRequest(SmartMet::Spine::HandlerView* handlerView)
       // Task queue was full, send high load response to frontend
       rejectRequest(SmartMet::Spine::HTTP::Status::high_load);
       reportInfo("Backend request queue was full, returning high load notification");
+      // The requests keeping the backend busy are printed, but only every now and then
+      const char* pool = (itsAdminQuery ? "admin" : (itsQueryIsFast ? "fast" : "slow"));
+      itsReactor.reportActiveRequests(std::string("Backend ") + pool +
+                                      " request queue was full, reporting high load");
     }
   }
 }

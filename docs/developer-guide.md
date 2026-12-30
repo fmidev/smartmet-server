@@ -236,6 +236,7 @@ the connections each frontend keeps idle (see the frontend guide).
 | `maxheadersize` | 64 kB | Header section. Over → 431. |
 | `maxconnections` | ¾ of the soft `RLIMIT_NOFILE` | Open client connections. Over → framed 503 and close; logged once per episode. |
 | `activerequests.*` | 50 / 50 / 100 / 10 | The throttle behind `Reactor::isLoadHigh()`: start with `start_limit` active requests, raise the limit by one every `increase_rate` successful requests up to `limit`, fall back to `restart_limit`. |
+| `activerequests.high_load_report_interval` | 300 s | When a backend rejects a request with high load, because of the throttle or a full pool queue, it prints the URLs, client addresses and durations of the active requests to stderr, longest running first, but at most once per this many seconds (0 = never). Queued requests are not listed, only those being handled. |
 | pool `maxrequeuesize` | 100 | Queue length per pool. Full → 503. |
 | `plugins.<name>.request_timeout` | the plugin's own default, else 0 (unlimited) | Seconds a plugin may spend handling a request, including streaming its response (0 for no limit, for example for downloads). Overrides the default the plugin sets with `HandlerOptions::RequestTimeout()`. There is no server wide setting. Expiry → 503, see below. Admin requests are not limited. |
 | `cancel_on_disconnect` | false | Cancel a request whose client has closed the connection, `plugins.<name>.cancel_on_disconnect` per plugin. See below. |
