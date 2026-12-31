@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-%{DIRNAME}
 Summary: SmartMet HTTP server
 Name: %{SPECNAME}
-Version: 26.12.30
+Version: 26.12.31
 Release: 1%{?dist}.fmi
 License: MIT
 Group: System Environment/Daemons
@@ -118,6 +118,9 @@ for dir in %{_localstatedir}/log/smartmet %{_localstatedir}/smartmet /brainstorm
 done
 
 %changelog
+* Thu Dec 31 2026 Andris Pavēnis <andris.pavenis@fmi.fi> 26.12.31-1.fmi
+- Fix race when timeout handler closes socket
+
 * Wed Dec 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.30-1.fmi
 - A backend reporting high load prints the URLs and durations of its active requests to stderr, at most once per activerequests.high_load_report_interval seconds (default 300)
 
