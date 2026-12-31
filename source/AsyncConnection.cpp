@@ -309,6 +309,17 @@ void AsyncConnection::start()
 
 void AsyncConnection::handleHandshake(const boost::system::error_code& error)
 {
+  // Never at the same time as the timeout handler, see itsHandlerMutex. The timeout handler
+  // closes the socket of an unfinished handshake, which ends the handshake with an error and
+  // brings another io thread here while the first one is still closing the socket. A socket
+  // is not to be closed by two threads at once: the server crashed in
+  // epoll_reactor::deregister_descriptor.
+  std::lock_guard<std::mutex> handlerLock(itsHandlerMutex);
+
+  // The timeout handler has closed the socket, the connection is not to be used
+  if (hasTimedOut)
+    return;
+
   if (!error)
   {
     // Handshake is ok. Start socket reading

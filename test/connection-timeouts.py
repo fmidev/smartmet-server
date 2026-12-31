@@ -111,8 +111,11 @@ elif sys.argv[2] == "files":
     live.sendall(request("live"))
     assert b"completed" in read_all(live)
 else:
-    # More silent clients than there are server threads
-    silent = [connect() for _ in range(12)]
+    # More silent clients than there are server threads. Many more: their timeouts expire
+    # together, and each one ends a handshake which another server thread then handles
+    # while the first one is closing the socket. A dozen clients do not show a server
+    # crashing there, 200 do almost always.
+    silent = [connect() for _ in range(200)]
     time.sleep(3)  # longer than the connection timeout
     context = ssl.create_default_context()
     context.check_hostname = False
